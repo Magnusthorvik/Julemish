@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julemish på Quish</title>
+<meta name="claude:search" content="En øvingsapp for julequiz med flervalgsspørsmål om allmennkunnskap: julefilmer, hovedsteder, naboland og kyst, fjell og natur, Norge, historie, vitenskap, sport og kultur. Man tar korte runder eller en lynrunde på 60 sekunder, og spørsmål man bommer på kommer oftere igjen. Mobilvennlig, i grønt, hvitt og rødt med snødekte grantrær.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#06140e);--ink:light-dark(#10201a,#eaf3ee);--mut:light-dark(#4d6158,#a6bab0);
+--pine:#0d4532;--pine2:#0a3527;--red:#d4283a;--card:light-dark(#eef5f1,#0e2519);--line:light-dark(#d5e3db,#1d3a2c);
+--ok:light-dark(#178a4a,#3ccf7c);--bad:light-dark(#c8202f,#ff6b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--pine);color:#fff;position:relative;overflow:hidden;padding:22px max(5vw,16px) 26px}
+header svg{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:60%;pointer-events:none}
+header .in{position:relative;max-width:760px;margin:0 auto}
+h1{font:800 clamp(32px,8vw,48px)/1.05 Fraunces,Georgia,serif;margin:0 0 6px;max-width:11ch}
+.sub{margin:0;color:#d9ece2;font-size:16px}
+.count{display:inline-block;margin-top:14px;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+h2{font:700 22px/1.2 Fraunces,Georgia,serif;margin:28px 0 12px}
+.modes{display:grid;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px 18px;min-height:56px;text-align:left;background:var(--card);border:2px solid var(--line)}
+.btn b{display:block;font-size:18px}
+.btn span{display:block;color:var(--mut);font-size:15px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn.main span{color:#ffe3e6}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;border-radius:999px;padding:9px 14px;min-height:44px;font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.prog{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.bar{grid-column:1/-1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.big{font:800 clamp(40px,10vw,64px)/1 Fraunces,Georgia,serif;color:var(--red)}
+.note{color:var(--mut);font-size:14px;margin-top:22px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:10px 0;min-height:44px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--mut)}
+.top b{color:var(--ink)}
+.timer{font-weight:800;font-size:20px;color:var(--red)}
+.q{font:700 clamp(22px,5.5vw,30px)/1.2 Fraunces,Georgia,serif;margin:14px 0 18px}
+.cat{display:inline-block;background:var(--pine);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:600}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;min-height:56px;text-align:left;font-size:17px;font-weight:600}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--card);border-left:6px solid var(--ok)}
+.fb.no{border-left-color:var(--bad)}
+.fb p{margin:4px 0 0;color:var(--mut)}
+.next{margin-top:14px;background:var(--pine);border-color:var(--pine);color:#fff;text-align:center;font-weight:700;font-size:18px}
+.track{height:6px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--red)}
+.miss{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.miss li{background:var(--card);border-radius:12px;padding:12px 14px}
+.miss li span{display:block;color:var(--ok);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.two .btn{text-align:center}
+body.play header{padding-block:12px}body.play header svg,body.play .sub,body.play .count{display:none}body.play h1{font-size:22px;max-width:none;margin:0}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,.chip{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 320 200" aria-hidden="true">
+<g fill="#ffffff" opacity=".9"><circle cx="200" cy="40" r="2.5"/><circle cx="290" cy="22" r="2"/><circle cx="250" cy="80" r="1.8"/><circle cx="160" cy="70" r="2.2"/></g>
+<path d="M0 200 Q160 150 320 175 L320 200Z" fill="#e8f2ec"/>
+<g><path d="M230 60 L270 150 L190 150Z" fill="#0a3527"/><path d="M230 60 L270 150 L230 150Z" fill="#072a1f"/><path d="M230 60 L247 98 L213 98Z" fill="#fff" opacity=".85"/><rect x="224" y="150" width="12" height="18" fill="#5b3a24"/></g>
+<g><path d="M290 90 L320 160 L260 160Z" fill="#0a3527"/><path d="M290 90 L320 160 L290 160Z" fill="#072a1f"/><path d="M290 90 L302 118 L278 118Z" fill="#fff" opacity=".85"/></g>
+<g><path d="M160 100 L190 168 L130 168Z" fill="#0f5a40"/><path d="M160 100 L190 168 L160 168Z" fill="#0a3527"/><path d="M160 100 L172 128 L148 128Z" fill="#fff" opacity=".85"/><circle cx="160" cy="98" r="5" fill="#d4283a"/></g>
+</svg>
+<div class="in">
+<h1>Julemish på Quish</h1>
+<p class="sub">Øving til julequizen 2. juledag</p>
+<span class="count" id="count"></span>
+</div>
+</header>
+<main id="app"></main>
+
+<script>
+{
+const COUNTRIES = `
+Norge;Oslo;E;1;Sverige|Finland|Russland
+Sverige;Stockholm;E;1;Norge|Finland
+Finland;Helsingfors;E;1;Sverige|Norge|Russland
+Danmark;København;E;1;Tyskland;Canada
+Island;Reykjavík;E;1;
+Estland;Tallinn;E;1;Latvia|Russland
+Latvia;Riga;E;1;Estland|Litauen|Russland|Hviterussland
+Litauen;Vilnius;E;1;Latvia|Hviterussland|Polen|Russland
+Polen;Warszawa;E;1;Tyskland|Tsjekkia|Slovakia|Ukraina|Hviterussland|Litauen|Russland
+Tyskland;Berlin;E;1;Danmark|Polen|Tsjekkia|Østerrike|Sveits|Frankrike|Luxembourg|Belgia|Nederland
+Nederland;Amsterdam;E;1;Tyskland|Belgia;Frankrike
+Belgia;Brussel;E;1;Nederland|Tyskland|Luxembourg|Frankrike
+Luxembourg;Luxembourg;E;0;Belgia|Tyskland|Frankrike
+Frankrike;Paris;E;1;Belgia|Luxembourg|Tyskland|Sveits|Italia|Monaco|Spania|Andorra;Brasil|Surinam|Nederland
+Spania;Madrid;E;1;Portugal|Frankrike|Andorra;Marokko|Storbritannia
+Portugal;Lisboa;E;1;Spania
+Italia;Roma;E;1;Frankrike|Sveits|Østerrike|Slovenia|San Marino|Vatikanstaten
+Sveits;Bern;E;0;Tyskland|Frankrike|Italia|Østerrike|Liechtenstein
+Østerrike;Wien;E;0;Tyskland|Tsjekkia|Slovakia|Ungarn|Slovenia|Italia|Sveits|Liechtenstein
+Tsjekkia;Praha;E;0;Tyskland|Polen|Slovakia|Østerrike
+Slovakia;Bratislava;E;0;Tsjekkia|Polen|Ukraina|Ungarn|Østerrike
+Ungarn;Budapest;E;0;Slovakia|Ukraina|Romania|Serbia|Kroatia|Slovenia|Østerrike
+Slovenia;Ljubljana;E;1;Italia|Østerrike|Ungarn|Kroatia
+Kroatia;Zagreb;E;1;Slovenia|Ungarn|Serbia|Bosnia-Hercegovina|Montenegro
+Bosnia-Hercegovina;Sarajevo;E;-;Kroatia|Serbia|Montenegro
+Serbia;Beograd;E;0;Ungarn|Romania|Bulgaria|Nord-Makedonia|Montenegro|Bosnia-Hercegovina|Kroatia;Kosovo|Albania
+Montenegro;Podgorica;E;1;Kroatia|Bosnia-Hercegovina|Serbia|Albania;Kosovo
+Albania;Tirana;E;1;Montenegro|Nord-Makedonia|Hellas;Kosovo|Serbia
+Nord-Makedonia;Skopje;E;0;Serbia|Bulgaria|Hellas|Albania;Kosovo
+Hellas;Athen;E;1;Albania|Nord-Makedonia|Bulgaria|Tyrkia
+Bulgaria;Sofia;E;1;Romania|Serbia|Nord-Makedonia|Hellas|Tyrkia
+Romania;Bucuresti;E;1;Ukraina|Moldova|Bulgaria|Serbia|Ungarn
+Moldova;Chișinău;E;0;Romania|Ukraina
+Ukraina;Kyiv;E;1;Russland|Hviterussland|Polen|Slovakia|Ungarn|Romania|Moldova
+Hviterussland;Minsk;E;0;Russland|Ukraina|Polen|Litauen|Latvia
+Russland;Moskva;E;1;Norge|Finland|Estland|Latvia|Litauen|Polen|Hviterussland|Ukraina|Georgia|Aserbajdsjan|Kasakhstan|Kina|Mongolia|Nord-Korea
+Storbritannia;London;E;1;Irland;Spania|Kypros
+Irland;Dublin;E;1;Storbritannia
+Liechtenstein;Vaduz;E;0;Sveits|Østerrike
+Andorra;Andorra la Vella;E;0;Frankrike|Spania
+Monaco;Monaco;E;1;Frankrike
+San Marino;San Marino;E;0;Italia
+Malta;Valletta;E;1;
+Kypros;Nikosia;E;1;;Storbritannia
+Tyrkia;Ankara;A;1;Hellas|Bulgaria|Georgia|Armenia|Aserbajdsjan|Iran|Irak|Syria
+Georgia;Tbilisi;A;1;Russland|Tyrkia|Armenia|Aserbajdsjan
+Armenia;Jerevan;A;0;Georgia|Aserbajdsjan|Tyrkia|Iran
+Aserbajdsjan;Baku;A;-;Russland|Georgia|Armenia|Iran|Tyrkia
+Kasakhstan;Astana;A;0;Russland|Kina|Kirgisistan|Usbekistan|Turkmenistan
+Usbekistan;Tasjkent;A;0;Kasakhstan|Kirgisistan|Tadsjikistan|Afghanistan|Turkmenistan
+Kina;Beijing;A;1;Russland|Mongolia|Nord-Korea|Vietnam|Laos|Myanmar|India|Bhutan|Nepal|Pakistan|Afghanistan|Tadsjikistan|Kirgisistan|Kasakhstan
+Mongolia;Ulan Bator;A;0;Russland|Kina
+Japan;Tokyo;A;1;
+Sør-Korea;Seoul;A;1;Nord-Korea
+Nord-Korea;Pyongyang;A;1;Kina|Sør-Korea|Russland
+India;New Delhi;A;1;Pakistan|Kina|Nepal|Bhutan|Bangladesh|Myanmar;Afghanistan
+Pakistan;Islamabad;A;1;India|Kina|Afghanistan|Iran
+Afghanistan;Kabul;A;0;Pakistan|Iran|Turkmenistan|Usbekistan|Tadsjikistan|Kina;India
+Iran;Teheran;A;1;Irak|Tyrkia|Armenia|Aserbajdsjan|Turkmenistan|Afghanistan|Pakistan
+Irak;Bagdad;A;1;Iran|Tyrkia|Syria|Jordan|Saudi-Arabia|Kuwait
+Saudi-Arabia;Riyadh;A;1;Jordan|Irak|Kuwait|Qatar|De forente arabiske emirater|Oman|Jemen
+Syria;Damaskus;A;1;Tyrkia|Irak|Jordan|Libanon|Israel
+Jordan;Amman;A;1;Syria|Irak|Saudi-Arabia|Israel;Palestina
+Qatar;Doha;A;1;Saudi-Arabia
+Thailand;Bangkok;A;1;Myanmar|Laos|Kambodsja|Malaysia
+Vietnam;Hanoi;A;1;Kina|Laos|Kambodsja
+Nepal;Katmandu;A;0;India|Kina
+Bhutan;Thimphu;A;0;India|Kina
+Laos;Vientiane;A;0;Kina|Myanmar|Thailand|Kambodsja|Vietnam
+Filippinene;Manila;A;1;
+Malaysia;Kuala Lumpur;A;1;Thailand|Indonesia|Brunei
+Egypt;Kairo;F;1;Libya|Sudan|Israel;Palestina
+Marokko;Rabat;F;1;Algerie;Spania|Vest-Sahara
+Algerie;Alger;F;1;Marokko|Tunisia|Libya|Niger|Mali|Mauritania;Vest-Sahara
+Tunisia;Tunis;F;1;Algerie|Libya
+Libya;Tripoli;F;1;Egypt|Sudan|Tsjad|Niger|Algerie|Tunisia
+Nigeria;Abuja;F;1;Benin|Niger|Tsjad|Kamerun
+Ghana;Accra;F;1;Elfenbenskysten|Burkina Faso|Togo
+Kenya;Nairobi;F;1;Etiopia|Somalia|Tanzania|Uganda|Sør-Sudan
+Etiopia;Addis Abeba;F;0;Eritrea|Djibouti|Somalia|Kenya|Sør-Sudan|Sudan
+Tanzania;Dodoma;F;1;Kenya|Uganda|Rwanda|Burundi|DR Kongo|Zambia|Malawi|Mosambik
+Sør-Afrika;Pretoria;F;1;Namibia|Botswana|Zimbabwe|Mosambik|Eswatini|Lesotho
+Lesotho;Maseru;F;0;Sør-Afrika
+Uganda;Kampala;F;0;Kenya|Sør-Sudan|DR Kongo|Rwanda|Tanzania
+Rwanda;Kigali;F;0;Uganda|Tanzania|Burundi|DR Kongo
+Mali;Bamako;F;0;Algerie|Niger|Burkina Faso|Elfenbenskysten|Guinea|Senegal|Mauritania
+Senegal;Dakar;F;1;Mauritania|Mali|Guinea|Guinea-Bissau|Gambia
+Madagaskar;Antananarivo;F;1;
+Zimbabwe;Harare;F;0;Sør-Afrika|Botswana|Zambia|Mosambik
+Botswana;Gaborone;F;0;Sør-Afrika|Namibia|Zimbabwe|Zambia
+Namibia;Windhoek;F;1;Angola|Zambia|Botswana|Sør-Afrika
+Angola;Luanda;F;1;Namibia|Zambia|DR Kongo|Kongo-Brazzaville
+USA;Washington, D.C.;N;1;Canada|Mexico
+Canada;Ottawa;N;1;USA;Danmark
+Mexico;Mexico by;N;1;USA|Guatemala|Belize
+Cuba;Havanna;N;1;
+Jamaica;Kingston;N;1;
+Guatemala;Guatemala by;N;1;Mexico|Belize|Honduras|El Salvador
+Costa Rica;San José;N;1;Nicaragua|Panama
+Panama;Panama by;N;1;Costa Rica|Colombia
+Colombia;Bogotá;S;1;Panama|Venezuela|Brasil|Peru|Ecuador
+Venezuela;Caracas;S;1;Colombia|Brasil|Guyana
+Brasil;Brasília;S;1;Uruguay|Argentina|Paraguay|Bolivia|Peru|Colombia|Venezuela|Guyana|Surinam;Frankrike
+Argentina;Buenos Aires;S;1;Chile|Bolivia|Paraguay|Brasil|Uruguay
+Chile;Santiago;S;1;Peru|Bolivia|Argentina
+Peru;Lima;S;1;Ecuador|Colombia|Brasil|Bolivia|Chile
+Bolivia;Sucre;S;0;Brasil|Paraguay|Argentina|Chile|Peru
+Paraguay;Asunción;S;0;Argentina|Brasil|Bolivia
+Uruguay;Montevideo;S;1;Argentina|Brasil
+Ecuador;Quito;S;1;Colombia|Peru
+Australia;Canberra;O;1;
+New Zealand;Wellington;O;1;
+Fiji;Suva;O;1;
+Papua Ny-Guinea;Port Moresby;O;1;Indonesia
+`.trim().split('\n').map(l=>{const[n,c,k,s,nb='',t='']=l.split(';');return{n,c,k,s:s==='-'?null:s==='1',nb:nb?nb.split('|'):[],t:t?t.split('|'):[]}});
+
+const CAPNOTE={
+'Bolivia':'Sucre er hovedstaden etter grunnloven, men regjeringen sitter i La Paz.',
+'Sør-Afrika':'Sør-Afrika har tre hovedsteder: Pretoria (regjering), Kapp (parlament) og Bloemfontein (domstol).',
+'Nederland':'Amsterdam er hovedstaden, men regjeringen sitter i Haag.',
+'Sveits':'Bern kalles «forbundsbyen» og fungerer som hovedstad. Ikke Zürich!',
+'Tanzania':'Dodoma er offisiell hovedstad. Dar es Salaam er største by.',
+'Australia':'Ikke Sydney eller Melbourne!',
+'Canada':'Ikke Toronto eller Montreal!',
+'Tyrkia':'Ikke Istanbul!',
+'Kasakhstan':'Byen het Nur-Sultan fra 2019 til 2022.',
+'Nigeria':'Lagos var hovedstad fram til 1991.',
+'Brasil':'Ikke Rio de Janeiro! Brasília ble hovedstad i 1960.',
+'New Zealand':'Ikke Auckland!',
+'Marokko':'Ikke Casablanca eller Marrakesh!',
+'Vietnam':'Ikke Ho Chi Minh-byen (Saigon)!',
+'Pakistan':'Ikke Karachi!',
+'Finland':'På finsk heter byen Helsinki.',
+'Usbekistan':'Usbekistan er et av bare to dobbelt innlandsstater i verden, sammen med Liechtenstein.'
+};
+
+// [kategori, spørsmål, riktig, feil1, feil2, feil3, forklaring?]
+const H=[
+['film','Hvem spiller Kevin McCallister i «Hjem alene» (1990)?','Macaulay Culkin','Elijah Wood','Jonathan Taylor Thomas','Haley Joel Osment'],
+['film','Hvem spiller den lave tyven Harry i «Hjem alene»?','Joe Pesci','Danny DeVito','Daniel Stern','Robert De Niro','Daniel Stern spiller den høye tyven Marv.'],
+['film','Hvem spiller den høye tyven Marv i «Hjem alene»?','Daniel Stern','Joe Pesci','Christopher Lloyd','Steve Buscemi'],
+['film','Hvor reiser familien på juleferie i den første «Hjem alene»-filmen?','Paris','London','Florida','New York','I «Hjem alene 2» havner Kevin i New York.'],
+['film','Hvilken by havner Kevin i i «Hjem alene 2»?','New York','Chicago','Miami','Los Angeles'],
+['film','Hvilken senere amerikansk president har en liten rolle i «Hjem alene 2»?','Donald Trump','Ronald Reagan','Bill Clinton','Joe Biden','Han eide Plaza Hotel, der scenen ble filmet.'],
+['film','Hva kaller tyvene seg i den første «Hjem alene»-filmen?','The Wet Bandits','The Sticky Bandits','The Christmas Crooks','The Night Burglars','I oppfølgeren kaller de seg The Sticky Bandits.'],
+['film','Hvem spiller Askepott i «Tre nøtter til Askepott» (1973)?','Libuše Šafránková','Carola Braunbock','Daniela Hlaváčová','Jana Brejchová','Prinsen spilles av Pavel Trávníček.'],
+['film','Hvem spiller prinsen i «Tre nøtter til Askepott»?','Pavel Trávníček','Karel Gott','Rolf Hoppe','Vladimír Menšík','Rolf Hoppe spiller kongen.'],
+['film','Hvilke land laget «Tre nøtter til Askepott»?','Tsjekkoslovakia og Øst-Tyskland','Polen og Ungarn','Sovjetunionen og Finland','Østerrike og Sveits'],
+['film','Hva heter uglen til Askepott i «Tre nøtter til Askepott»?','Rozárka','Jurášek','Popelka','Kasimir','Hesten heter Jurášek, og Popelka er det tsjekkiske navnet på Askepott.'],
+['film','Hvilken kanal sender «Tre nøtter til Askepott» på julaften hvert år?','NRK1','TV 2','TVNorge','TV3'],
+['film','Hva heter grevinnen i «Grevinnen og hovmesteren» (Dinner for One)?','Miss Sophie','Lady Agatha','Miss Daisy','Lady Mary'],
+['film','Hva heter hovmesteren i «Grevinnen og hovmesteren»?','James','Jeeves','Alfred','Hudson'],
+['film','Hvilken replikk gjentas i «Grevinnen og hovmesteren»?','Same procedure as every year','Happy new year, Miss Sophie','Cheers to absent friends','One more for the road','«The same procedure as last year, Miss Sophie?» – «The same procedure as every year, James.»'],
+['film','Hva snubler hovmesteren i, gang på gang, i «Grevinnen og hovmesteren»?','Et tigerskinn','Et bjørneskinn','En hund','En teppekant'],
+['film','Hvem spiller den britiske statsministeren i «Love Actually» (2003)?','Hugh Grant','Colin Firth','Alan Rickman','Bill Nighy'],
+['film','Hvem spiller den aldrende rockestjernen Billy Mack i «Love Actually»?','Bill Nighy','Rowan Atkinson','Liam Neeson','Hugh Grant'],
+['film','Hvilken sang synger Billy Mack i «Love Actually»?','Christmas Is All Around','Last Christmas','Jingle Bell Rock','Mistletoe and Wine','Den er en juleversjon av «Love Is All Around».'],
+['film','Hvem spiller John McClane i «Die Hard» (1988)?','Bruce Willis','Sylvester Stallone','Mel Gibson','Harrison Ford'],
+['film','Hvem spiller skurken Hans Gruber i «Die Hard»?','Alan Rickman','Gary Oldman','Jeremy Irons','Christopher Walken'],
+['film','I hvilken bygning foregår «Die Hard»?','Nakatomi Plaza','Empire State Building','Trump Tower','Plaza Hotel'],
+['film','Hvem spiller Buddy i «Elf» (2003)?','Will Ferrell','Jim Carrey','Adam Sandler','Ben Stiller'],
+['film','Hvem spiller Grinchen i filmen fra 2000?','Jim Carrey','Mike Myers','Eddie Murphy','Robin Williams'],
+['film','Hva heter Grinchens hund?','Max','Rex','Buddy','Rudolf'],
+['film','Hvem spiller konduktøren i «Polarekspressen» (2004)?','Tom Hanks','Tim Allen','Robin Williams','Bill Murray','Tom Hanks spiller flere roller i filmen, også julenissen.'],
+['film','Hvem spiller hovedrollen i «Santa Clause» (1994)?','Tim Allen','Steve Martin','Chevy Chase','John Candy'],
+['film','Hvem spiller Clark Griswold i «National Lampoon\'s Christmas Vacation» (1989)?','Chevy Chase','Steve Martin','Dan Aykroyd','Bill Murray'],
+['film','Hvem spiller George Bailey i «It\'s a Wonderful Life» (1946)?','James Stewart','Cary Grant','Gregory Peck','Clark Gable'],
+['film','Hvilke to bytter hus i «The Holiday» (2006)?','Cameron Diaz og Kate Winslet','Julia Roberts og Sandra Bullock','Reese Witherspoon og Drew Barrymore','Anne Hathaway og Emily Blunt'],
+['film','Hva heter den søte mogwaien i «Gremlins» (1984)?','Gizmo','Stripe','Gonzo','Yoda'],
+['film','Hvilken av disse er IKKE en av reglene for mogwaier i «Gremlins»?','Ikke la dem se på TV','Ikke få dem våte','Ikke utsett dem for sterkt lys','Ikke gi dem mat etter midnatt'],
+['film','Hva heter hovedpersonen i «The Nightmare Before Christmas» (1993)?','Jack Skellington','Oogie Boogie','Doktor Finkelstein','Victor Van Dort','Victor Van Dort er fra «Corpse Bride».'],
+['film','Hvem spiller Ebenezer Scrooge i «The Muppet Christmas Carol» (1992)?','Michael Caine','Patrick Stewart','Jim Carrey','Bill Murray'],
+['film','Hvilken leke jakter Arnold Schwarzenegger på i «Jingle All the Way» (1996)?','Turbo Man','Buzz Lightyear','Action Man','Power Ranger'],
+['film','Hvem spilte Sonja i «Reisen til Julestjernen» fra 1976?','Hanne Krogh','Sissel Kyrkjebø','Wenche Myhre','Grethe Kausland'],
+['film','Hva heter skomakeren i NRK-julekalenderen «Jul i Skomakergata»?','Andersen','Olsen','Hansen','Pettersen'],
+['film','Hva heter Disney-programmet NRK viser på julaften?','Fra alle oss til alle dere','Donald og vennene hans','Disneys juleshow','Jul i Andeby','I Sverige heter det «Kalle Anka och hans vänner önskar God Jul».'],
+['film','Hvem skrev «Et juleeventyr» (A Christmas Carol) om Ebenezer Scrooge?','Charles Dickens','Mark Twain','Oscar Wilde','H.C. Andersen','Boka kom ut i 1843.'],
+['film','Hva heter Scrooges døde kompanjong som går igjen?','Jacob Marley','Bob Cratchit','Tiny Tim','Fred','Bob Cratchit er kontoristen til Scrooge, og Tiny Tim er sønnen hans.'],
+['film','Hvor mange juleånder besøker Scrooge etter Marley?','Tre','To','Fire','Sju','Den forgangne, den nåværende og den kommende julens ånd.'],
+['film','Hvem spiller hovedrollen i «Bad Santa» (2003)?','Billy Bob Thornton','Danny DeVito','John Goodman','Owen Wilson'],
+['film','Filmen «Last Christmas» (2019) bygger på musikken til hvilken gruppe?','Wham!','ABBA','Spice Girls','Take That','Wham! var George Michael og Andrew Ridgeley.'],
+['film','Hvilken NRK-julekalender handler om blånissene?','Jul i Blåfjell','Jul på Månetoppen','Snøfall','Jul i Skomakergata','«Jul i Blåfjell» kom i 1999.'],
+['film','Hvilket år hadde NRK-julekalenderen «Snøfall» premiere?','2016','2010','2013','2019'],
+
+['jul','Hvilken dato er 2. juledag?','26. desember','25. desember','27. desember','24. desember'],
+['jul','Hva kalles 26. desember i Storbritannia?','Boxing Day','Family Day','Gift Day','Christmas Eve'],
+['jul','Hva heter julenissens reinsdyr med rød nese?','Rudolf','Dasher','Comet','Blitzen'],
+['jul','Hvor mange reinsdyr trekker julenissens slede i den klassiske amerikanske tradisjonen (uten Rudolf)?','Åtte','Seks','Ni','Tolv','Med Rudolf blir det ni.'],
+['jul','Hos reinsdyr: hvem har gevir?','Både hanner og hunner','Bare hannene','Bare hunnene','Bare kalvene','Reinsdyr er den eneste hjortearten der begge kjønn har gevir.'],
+['jul','Hvilket dyr kommer pinnekjøtt fra?','Sau eller lam','Gris','Ku','Reinsdyr'],
+['jul','Hva lages ribbe av?','Svinekjøtt','Lammekjøtt','Storfekjøtt','Elgkjøtt'],
+['jul','Hvilken fisk lages lutefisk vanligvis av?','Torsk','Laks','Sild','Makrell','Tørket torsk legges i lut.'],
+['jul','Hvor mange slag julekaker er tradisjonen i Norge?','Sju','Fem','Ni','Tolv'],
+['jul','Hva får den som finner mandelen i risengrynsgrøten?','Mandelgave, ofte en marsipangris','Et ønske som går i oppfyllelse','Første kakestykke','Slipper oppvasken'],
+['jul','Hvilken dato er Luciadagen?','13. desember','6. desember','21. desember','1. desember'],
+['jul','Hva bakes tradisjonelt til Luciadagen?','Lussekatter','Pepperkaker','Krumkaker','Sandkaker'],
+['jul','Hvor mange søndager er det i advent?','Fire','Tre','Fem','Seks'],
+['jul','I hvilken by ble Jesus født ifølge juleevangeliet?','Betlehem','Nasaret','Jerusalem','Jeriko'],
+['jul','Hvilke gaver ga de vise menn til Jesusbarnet?','Gull, røkelse og myrra','Gull, sølv og bronse','Brød, vin og olje','Ull, salt og honning'],
+['jul','Hvilket evangelium leses oftest på julaften (keiser Augustus og innskrivningen)?','Lukasevangeliet','Matteusevangeliet','Markusevangeliet','Johannesevangeliet'],
+['jul','Hvilken dato er hellige tre kongers dag?','6. januar','1. januar','13. januar','2. januar'],
+['jul','Hvilken by får hvert år et stort juletre i gave fra Oslo?','London','Paris','Berlin','Washington','Treet står på Trafalgar Square, som takk for hjelpen under andre verdenskrig.'],
+['jul','Hvilket land er kjent for å spise KFC til jul?','Japan','Sør-Korea','Mexico','Australia'],
+['jul','Hvor mange julesveiner (jólasveinar) har Island ifølge tradisjonen?','13','7','9','24'],
+['jul','Hvilket land feirer Sinterklaas 5. desember?','Nederland','Tyskland','Sverige','Polen'],
+['jul','I Italia kommer en heks med gaver 6. januar. Hva heter hun?','Befana','Baba Jaga','Perchta','Lucia'],
+['jul','Hvor kommer tradisjonen med pyntet juletre opprinnelig fra?','Tyskland','England','USA','Danmark'],
+['jul','Hvilket brusmerke gjorde den rødkledde julenissen kjent i reklamer fra 1930-tallet?','Coca-Cola','Pepsi','Solo','Fanta'],
+['jul','Hvor kommer julestjerne-planten opprinnelig fra?','Mexico','Kina','Italia','Sør-Afrika'],
+['jul','Hva er den norske tittelen på julesangen «Stille Nacht»?','Glade jul','Deilig er jorden','O jul med din glede','Et barn er født i Betlehem'],
+['jul','I hvilket land ble «Stille Nacht» skrevet i 1818?','Østerrike','Tyskland','Sveits','Danmark'],
+['jul','Hvem synger originalen av «Last Christmas» (1984)?','Wham!','Band Aid','Duran Duran','Culture Club'],
+['jul','Hvem synger «All I Want for Christmas Is You» (1994)?','Mariah Carey','Whitney Houston','Céline Dion','Christina Aguilera'],
+['jul','Hvem synger «Driving Home for Christmas»?','Chris Rea','Chris de Burgh','Phil Collins','Rod Stewart'],
+['jul','Hvilket band står bak «Fairytale of New York» sammen med Kirsty MacColl?','The Pogues','The Cure','U2','The Clash'],
+['jul','Hvem tok initiativ til Band Aid og «Do They Know It\'s Christmas?» i 1984?','Bob Geldof','Bono','Sting','George Michael','Han laget sangen sammen med Midge Ure.'],
+['jul','Hvem gjorde «White Christmas» berømt?','Bing Crosby','Frank Sinatra','Elvis Presley','Dean Martin','Sangen er skrevet av Irving Berlin.'],
+['jul','Hvem synger «Feliz Navidad»?','José Feliciano','Julio Iglesias','Ricky Martin','Enrique Iglesias'],
+['jul','Hvem synger «Rockin\' Around the Christmas Tree» (1958)?','Brenda Lee','Doris Day','Peggy Lee','Patsy Cline'],
+['jul','Hvem sang originalen av «Jingle Bell Rock» (1957)?','Bobby Helms','Elvis Presley','Chuck Berry','Buddy Holly'],
+['jul','Hvem komponerte balletten «Nøtteknekkeren»?','Pjotr Tsjajkovskij','Edvard Grieg','Wolfgang Amadeus Mozart','Johann Strauss'],
+['jul','Hva heter det store julelotteriet i Spania som trekkes 22. desember?','El Gordo','La Primitiva','Lotto Navidad','El Toro'],
+['jul','Hvilken dag åpner man vanligvis julegavene i Norge?','Julaften, 24. desember','1. juledag, 25. desember','2. juledag, 26. desember','Nyttårsaften'],
+['jul','Hva satte man tradisjonelt ut til fjøsnissen på julaften?','Grøt med smørøye','Pepperkaker','Melk og kjeks','Gulrøtter','Melk og kjeks til julenissen er en amerikansk tradisjon.'],
+['jul','Hva kalles det når man kler seg ut og går fra dør til dør i romjula?','Å gå julebukk','Å gå lucia','Å gå rundt juletreet','Å gå nyttår'],
+
+['natur','Hva er verdens høyeste fjell?','Mount Everest','K2','Kangchenjunga','Mont Blanc','Ca. 8849 moh., på grensen mellom Nepal og Kina.'],
+['natur','Hva er verdens nest høyeste fjell?','K2','Kangchenjunga','Lhotse','Kilimanjaro'],
+['natur','Hvem nådde først toppen av Mount Everest i 1953?','Edmund Hillary og Tenzing Norgay','Reinhold Messner og Peter Habeler','George Mallory og Andrew Irvine','Roald Amundsen og Olav Bjaaland','Mallory og Irvine forsvant på vei mot toppen i 1924.'],
+['natur','Hva er Afrikas høyeste fjell?','Kilimanjaro','Mount Kenya','Ras Dashen','Mount Stanley','Kilimanjaro ligger i Tanzania.'],
+['natur','Hva er Sør-Amerikas høyeste fjell?','Aconcagua','Chimborazo','Huascarán','Ojos del Salado','Aconcagua ligger i Argentina.'],
+['natur','Hva er Nord-Amerikas høyeste fjell?','Denali (Mount McKinley)','Mount Whitney','Mount Logan','Mount Rainier','Ligger i Alaska. USA byttet det offisielle navnet tilbake til Mount McKinley i 2025.'],
+['natur','Hva er det høyeste fjellet i Alpene?','Mont Blanc','Matterhorn','Eiger','Zugspitze','Ca. 4806 moh., på grensen mellom Frankrike og Italia.'],
+['natur','Hvilket fjell i Kaukasus regnes ofte som Europas høyeste?','Elbrus','Mont Blanc','Ararat','Kasbek','Elbrus i Russland er 5642 moh. Regner man bare Alpene, er Mont Blanc høyest.'],
+['natur','Hva er Norges høyeste fjell?','Galdhøpiggen','Glittertind','Store Skagastølstind','Snøhetta','2469 moh., i Jotunheimen.'],
+['natur','Hva er Norges nest høyeste fjell?','Glittertind','Snøhetta','Store Skagastølstind','Gaustatoppen'],
+['natur','Hvilket fjell ble kåret til Norges nasjonalfjell i 2002?','Stetind','Galdhøpiggen','Preikestolen','Romsdalshornet'],
+['natur','Hva er Sveriges høyeste fjell?','Kebnekaise','Sylarna','Åreskutan','Helagsfjället'],
+['natur','Hva er Japans høyeste fjell?','Fuji','Aso','Kita','Ontake'],
+['natur','Mellom hvilke land ligger Matterhorn?','Sveits og Italia','Frankrike og Italia','Østerrike og Sveits','Tyskland og Østerrike'],
+['natur','Hvilken fjellkjede er verdens lengste på land?','Andes','Himalaya','Klippefjellene','Alpene'],
+['natur','Hva er verdens lengste elv (vanligste quizsvar)?','Nilen','Amazonas','Mississippi','Yangtze','Noen målinger gir Amazonas, men Nilen er standardsvaret.'],
+['natur','Hvilken elv fører mest vann i verden?','Amazonas','Nilen','Kongo','Yangtze'],
+['natur','Hva er Norges lengste elv?','Glomma','Numedalslågen','Tana','Gudbrandsdalslågen'],
+['natur','Hva er Europas lengste elv?','Volga','Donau','Rhinen','Dnepr'],
+['natur','Hvilken elv renner gjennom eller langs flest land?','Donau','Nilen','Rhinen','Amazonas','Donau går gjennom ti land og fire hovedsteder: Wien, Bratislava, Budapest og Beograd.'],
+['natur','Hvilken elv renner gjennom Paris?','Seinen','Loire','Rhône','Themsen'],
+['natur','Hvilken elv renner gjennom London?','Themsen','Seinen','Severn','Mersey'],
+['natur','Hva er Norges største innsjø?','Mjøsa','Femunden','Randsfjorden','Tyrifjorden'],
+['natur','Hva er Norges dypeste innsjø?','Hornindalsvatnet','Mjøsa','Tinnsjøen','Salsvatnet','Ca. 514 meter dyp, også Europas dypeste.'],
+['natur','Hva er verdens dypeste innsjø?','Bajkalsjøen','Tanganyikasjøen','Kaspihavet','Lake Superior'],
+['natur','Hva er verdens største innsjø målt i areal?','Kaspihavet','Lake Superior','Victoriasjøen','Bajkalsjøen'],
+['natur','Hva er Afrikas største innsjø?','Victoriasjøen','Tanganyikasjøen','Malawisjøen','Tsjadsjøen'],
+['natur','Hva er Norges lengste fjord?','Sognefjorden','Hardangerfjorden','Geirangerfjorden','Oslofjorden'],
+['natur','Hva er verdens største øy?','Grønland','Australia','Borneo','Madagaskar','Australia regnes som et kontinent.'],
+['natur','Hva er verdens største hav?','Stillehavet','Atlanterhavet','Det indiske hav','Nordishavet'],
+['natur','Hvor er det dypeste kjente punktet i havet?','Marianergropen','Puerto Rico-graven','Javagraven','Tongagraven'],
+['natur','Hva er verdens største varme ørken?','Sahara','Gobi','Kalahari','Den arabiske ørken','Regner man kalde ørkener med, er Antarktis størst.'],
+['natur','Hvilken ørken regnes som verdens tørreste?','Atacama','Sahara','Gobi','Namib','Atacama ligger i Chile.'],
+['natur','Hva er verdens høyeste foss?','Angel Falls (Salto Ángel)','Niagarafallene','Victoriafallene','Iguazú','Ligger i Venezuela.'],
+['natur','Mellom hvilke land ligger Victoriafallene?','Zambia og Zimbabwe','Kenya og Tanzania','Sør-Afrika og Namibia','Uganda og DR Kongo'],
+['natur','Hva er verdens største land i areal?','Russland','Canada','Kina','USA'],
+['natur','Hva er verdens minste land?','Vatikanstaten','Monaco','San Marino','Liechtenstein'],
+['natur','Hvilket land har flest innbyggere i verden?','India','Kina','USA','Indonesia','India gikk forbi Kina i 2023.'],
+['natur','Hvilket land har flest tidssoner (med oversjøiske områder)?','Frankrike','Russland','USA','Storbritannia','Frankrike har 12 tidssoner med alle oversjøiske områder.'],
+['natur','Hva heter verdens største korallrev?','Great Barrier Reef','Belize-revet','Rødehavsrevet','Ningaloo-revet','Det ligger utenfor Australia.'],
+['natur','Hvilken innsjø ligger lavest på jorda?','Dødehavet','Kaspihavet','Aralsjøen','Genesaretsjøen'],
+['natur','Hvilket kontinent er størst?','Asia','Afrika','Nord-Amerika','Antarktis'],
+['natur','Hva heter sundet mellom Spania og Marokko?','Gibraltarstredet','Bosporos','Øresund','Den engelske kanal'],
+['natur','Hvilket sund deler Istanbul mellom Europa og Asia?','Bosporos','Dardanellene','Gibraltarstredet','Suezkanalen'],
+['natur','Hvilket hav ligger mellom Europa og Afrika?','Middelhavet','Svartehavet','Rødehavet','Østersjøen'],
+
+['norge','Når fikk Norge sin grunnlov?','17. mai 1814','17. mai 1905','7. juni 1905','8. mai 1945'],
+['norge','Hvor ble Norges grunnlov skrevet?','Eidsvoll','Oslo','Trondheim','Bergen'],
+['norge','Hvilket år ble unionen med Sverige oppløst?','1905','1814','1884','1918'],
+['norge','Hvilket år ble Harald V konge?','1991','1957','1985','2000'],
+['norge','Hva heter Norges kronprinsesse?','Mette-Marit','Märtha Louise','Ingrid Alexandra','Sonja','Ingrid Alexandra er prinsesse og nummer to i arverekkefølgen.'],
+['norge','Hvor mange fylker har Norge fra 2024?','15','11','19','13'],
+['norge','Hva het Oslo før 1925?','Kristiania','Nidaros','Bjørgvin','Tunsberg'],
+['norge','Hva er det gamle navnet på Trondheim?','Nidaros','Kristiania','Bjørgvin','Kaupang'],
+['norge','Hva er Norges nest største by?','Bergen','Trondheim','Stavanger','Drammen'],
+['norge','Hva heter administrasjonssenteret på Svalbard?','Longyearbyen','Ny-Ålesund','Barentsburg','Svea'],
+['norge','Hvilken kommune er Norges største i areal?','Kautokeino','Karasjok','Lesja','Vinje'],
+['norge','Hva er Norges nasjonalfugl?','Fossekall','Havørn','Lunde','Kongeørn'],
+['norge','Hvem skrev teksten til «Ja, vi elsker»?','Bjørnstjerne Bjørnson','Henrik Wergeland','Henrik Ibsen','Ivar Aasen','Melodien er av Rikard Nordraak.'],
+['norge','Hvem malte «Skrik»?','Edvard Munch','Hans Gude','Johan Christian Dahl','Theodor Kittelsen'],
+['norge','Hvem skrev «Et dukkehjem» og «Peer Gynt»?','Henrik Ibsen','Bjørnstjerne Bjørnson','Knut Hamsun','Alexander Kielland'],
+['norge','Hvilken nordmann fikk Nobels litteraturpris i 2023?','Jon Fosse','Karl Ove Knausgård','Jo Nesbø','Dag Solstad'],
+['norge','Hvilken nordmann fikk Nobels litteraturpris i 1928?','Sigrid Undset','Knut Hamsun','Bjørnstjerne Bjørnson','Cora Sandel','Bjørnson fikk den i 1903 og Hamsun i 1920.'],
+['norge','Når nådde Roald Amundsen Sydpolen?','14. desember 1911','17. januar 1912','6. april 1909','24. desember 1910','Robert Scott kom fram 17. januar 1912.'],
+['norge','Hvem krysset Grønland på ski i 1888?','Fridtjof Nansen','Roald Amundsen','Thor Heyerdahl','Hjalmar Johansen'],
+['norge','Hva het flåten Thor Heyerdahl seilte over Stillehavet i 1947?','Kon-Tiki','Ra','Fram','Gjøa'],
+['norge','Hvilket år arrangerte Lillehammer vinter-OL?','1994','1992','1998','1988'],
+['norge','Hvilken by arrangerte vinter-OL i 1952?','Oslo','Lillehammer','Trondheim','Geilo'],
+['norge','Hvilket år ble Ekofisk, det første store oljefunnet, gjort?','1969','1959','1975','1981'],
+['norge','Hvor mange ganger har Norge stemt nei til EU i folkeavstemning?','To','En','Tre','Fire','I 1972 og 1994.'],
+['norge','Hvilken pris deles ut i Oslo 10. desember?','Nobels fredspris','Nobels litteraturpris','Abelprisen','Holbergprisen'],
+['norge','Hvilken dato ble Norge angrepet og okkupert av Tyskland?','9. april 1940','8. mai 1940','1. september 1939','17. mai 1940'],
+['norge','I hvilket slag døde Olav Haraldsson (Olav den hellige) i 1030?','Slaget på Stiklestad','Slaget i Hafrsfjord','Slaget ved Svolder','Slaget på Fimreite'],
+['norge','Hvilken konge regnes som den som samlet Norge til ett rike?','Harald Hårfagre','Olav Tryggvason','Håkon den gode','Magnus Lagabøte'],
+['norge','Hva heter det sørligste punktet på fastlands-Norge?','Lindesnes','Nordkapp','Kinnarodden','Jomfruland'],
+['norge','Hvem var Norges første kvinnelige statsminister?','Gro Harlem Brundtland','Erna Solberg','Siv Jensen','Kristin Halvorsen','Hun ble statsminister i 1981.'],
+['norge','Hvilken fjord er på UNESCOs verdensarvliste sammen med Nærøyfjorden?','Geirangerfjorden','Sognefjorden','Hardangerfjorden','Lysefjorden'],
+['norge','Hvilken by kalles «Nordens Paris»?','Tromsø','Bergen','Bodø','Ålesund'],
+['norge','Hvilket dyr er på Norges riksvåpen?','Løve','Elg','Bjørn','Ørn'],
+['norge','Hva heter Norges nasjonalforsamling?','Stortinget','Riksdagen','Folketinget','Alltinget','Riksdagen er Sveriges, Folketinget Danmarks og Alltinget Islands.'],
+['norge','Hvor mange representanter sitter på Stortinget?','169','150','179','200'],
+
+['hist','Hvilket år startet første verdenskrig?','1914','1912','1916','1918'],
+['hist','Hvilket år tok andre verdenskrig slutt i Europa?','1945','1944','1946','1943','Kapitulasjonen var 8. mai 1945.'],
+['hist','Hvilket år falt Berlinmuren?','1989','1987','1991','1985'],
+['hist','Hvem var første menneske på månen?','Neil Armstrong','Buzz Aldrin','Jurij Gagarin','Michael Collins','Det skjedde 20. juli 1969.'],
+['hist','Hvem var første menneske i verdensrommet?','Jurij Gagarin','Neil Armstrong','Valentina Teresjkova','John Glenn','Han reiste i 1961.'],
+['hist','Hvilket år sank Titanic?','1912','1905','1915','1920'],
+['hist','Hvilket år kom Columbus til Amerika?','1492','1500','1453','1519'],
+['hist','Hvilket år startet den franske revolusjon?','1789','1776','1815','1848'],
+['hist','Hvilket år erklærte USA seg uavhengig?','1776','1789','1812','1865'],
+['hist','Hvem var USAs første president?','George Washington','Thomas Jefferson','Abraham Lincoln','John Adams'],
+['hist','Hvilket år kom Svartedauden til Norge?','1349','1066','1450','1250'],
+['hist','Hvilket år ble Sovjetunionen oppløst?','1991','1989','1993','1985'],
+['hist','Hvilket år kom euro som sedler og mynter?','2002','1999','2000','2005'],
+['hist','I hvilket slag ble Napoleon endelig slått i 1815?','Waterloo','Austerlitz','Leipzig','Trafalgar'],
+['hist','Hvilket år slo Martin Luther opp sine 95 teser?','1517','1492','1536','1600'],
+['hist','Angrepet på hvilket kloster i 793 regnes som starten på vikingtiden?','Lindisfarne','Iona','Canterbury','York'],
+['hist','Hvem ble Sør-Afrikas president i 1994?','Nelson Mandela','Desmond Tutu','F.W. de Klerk','Jacob Zuma'],
+['hist','Hvor lenge var dronning Elizabeth II britisk monark?','Ca. 70 år','Ca. 50 år','Ca. 60 år','Ca. 80 år','Fra 1952 til 2022.'],
+['hist','Hvilken romersk leder ble drept i år 44 f.Kr.?','Julius Cæsar','Augustus','Nero','Caligula'],
+['hist','Hvilken farao fant Howard Carter graven til i 1922?','Tutankhamon','Ramses II','Kheops','Kleopatra'],
+['hist','Hvilket land ga Frihetsgudinnen til USA?','Frankrike','Storbritannia','Spania','Nederland'],
+['hist','Hvilket år ble FN opprettet?','1945','1919','1950','1939'],
+['hist','Hvem var Tysklands kansler i 16 år fram til 2021?','Angela Merkel','Gerhard Schröder','Helmut Kohl','Olaf Scholz'],
+['hist','Hvilken by ble rammet av den første atombomben i krig?','Hiroshima','Nagasaki','Tokyo','Osaka'],
+['hist','Hvilket skip fraktet pilegrimene til Amerika i 1620?','Mayflower','Santa Maria','Endeavour','Victory'],
+['hist','Hvem var britisk statsminister det meste av andre verdenskrig?','Winston Churchill','Neville Chamberlain','Clement Attlee','Margaret Thatcher'],
+['hist','Hvilket folk bygde Machu Picchu?','Inkaene','Aztekerne','Mayaene','Olmekerne'],
+['hist','Hva var hovedstaden i Østromerriket (Bysants)?','Konstantinopel','Roma','Athen','Alexandria','I dag heter byen Istanbul.'],
+
+['vit','Hva er det kjemiske symbolet for gull?','Au','Ag','Go','Gd','Ag er sølv.'],
+['vit','Hva er det kjemiske symbolet for jern?','Fe','Ir','Je','Pb','Pb er bly.'],
+['vit','Hva er det kjemiske symbolet for natrium?','Na','N','Nt','So','N er nitrogen.'],
+['vit','Hvilket grunnstoff har symbolet O?','Oksygen','Osmium','Gull','Hydrogen'],
+['vit','Hvilket grunnstoff finnes det mest av i universet?','Hydrogen','Helium','Oksygen','Karbon'],
+['vit','Hvilken planet er størst i solsystemet?','Jupiter','Saturn','Neptun','Uranus'],
+['vit','Hvilken planet er nærmest sola?','Merkur','Venus','Mars','Jorda'],
+['vit','Hvilken planet kalles den røde planeten?','Mars','Venus','Jupiter','Merkur'],
+['vit','Hvor mange planeter er det i solsystemet?','Åtte','Ni','Sju','Ti','Pluto ble omklassifisert til dvergplanet i 2006.'],
+['vit','Hvilken planet er varmest?','Venus','Merkur','Mars','Jupiter','Den tykke atmosfæren gir en kraftig drivhuseffekt.'],
+['vit','Omtrent hvor fort går lyset?','300 000 km/s','30 000 km/s','3 000 km/s','3 millioner km/s'],
+['vit','Hvor lang tid bruker lyset fra sola til jorda?','Ca. 8 minutter','Ca. 8 sekunder','Ca. 1 time','Ca. 1 døgn'],
+['vit','Hva er kroppens største organ?','Huden','Leveren','Lungene','Hjernen'],
+['vit','Hvor mange bein har et voksent menneske?','206','186','226','306'],
+['vit','Hvor mange kromosomer har et menneske vanligvis?','46','23','48','44','Det er 23 par.'],
+['vit','Hvor mange kamre har menneskehjertet?','Fire','To','Tre','Seks'],
+['vit','Hvem oppdaget penicillin?','Alexander Fleming','Louis Pasteur','Marie Curie','Robert Koch','Det skjedde i 1928.'],
+['vit','Hvem utviklet relativitetsteorien?','Albert Einstein','Isaac Newton','Niels Bohr','Stephen Hawking'],
+['vit','Hvem formulerte tyngdeloven etter, ifølge legenden, å ha sett et eple falle?','Isaac Newton','Galileo Galilei','Johannes Kepler','Albert Einstein'],
+['vit','Hva er verdens største dyr?','Blåhval','Hvalhai','Afrikansk elefant','Spermhval'],
+['vit','Hva er verdens raskeste landdyr?','Gepard','Løve','Antilope','Struts'],
+['vit','Hva er verdens høyeste dyr?','Sjiraff','Elefant','Struts','Elg'],
+['vit','Hvor mange bein har en edderkopp?','Åtte','Seks','Ti','Tolv'],
+['vit','Hvor mange bein har et insekt?','Seks','Åtte','Fire','Ti'],
+['vit','Hva slags dyr er en hval?','Pattedyr','Fisk','Reptil','Amfibie'],
+['vit','Hvilken gass tar plantene opp under fotosyntesen?','Karbondioksid','Oksygen','Nitrogen','Helium'],
+['vit','Hvilken gass er det mest av i lufta?','Nitrogen','Oksygen','Karbondioksid','Argon','Lufta er ca. 78 prosent nitrogen og 21 prosent oksygen.'],
+['vit','Ved hvor mange grader koker vann ved havnivå?','100 °C','90 °C','110 °C','120 °C'],
+['vit','Hvilken blodtype regnes som universell giver?','O negativ','AB positiv','A negativ','B positiv'],
+['vit','Hvem kom med evolusjonsteorien om naturlig utvalg?','Charles Darwin','Gregor Mendel','Carl von Linné','Isaac Newton'],
+['vit','Hva heter den nærmeste stjernen til jorda, utenom sola?','Proxima Centauri','Sirius','Polarstjernen','Betelgeuse'],
+['vit','Hvilken planet har de mest kjente ringene?','Saturn','Jupiter','Mars','Neptun'],
+['vit','Hvor lever isbjørnen?','I Arktis','I Antarktis','I Himalaya','I Amazonas'],
+['vit','Hvor lever de fleste pingvinartene?','På den sørlige halvkule','I Arktis','I Nord-Europa','I Nord-Amerika'],
+
+['sport','Hvilket land vant fotball-VM for herrer i 2022?','Argentina','Frankrike','Brasil','Kroatia'],
+['sport','Hvor ble fotball-VM 2022 arrangert?','Qatar','Russland','Saudi-Arabia','De forente arabiske emirater'],
+['sport','Hvilke tre land arrangerte fotball-VM for herrer i 2026?','USA, Canada og Mexico','USA, Brasil og Argentina','Spania, Portugal og Marokko','England, Skottland og Irland'],
+['sport','Hvor mange OL-gull vant Marit Bjørgen?','8','6','10','12','Hun har totalt 15 OL-medaljer.'],
+['sport','Hvilken skiskytter har vunnet 8 OL-gull og kalles «Kannibalen»?','Ole Einar Bjørndalen','Johannes Thingnes Bø','Tarjei Bø','Emil Hegle Svendsen'],
+['sport','Hvor ble vinter-OL 2026 arrangert?','Milano og Cortina d\'Ampezzo','Oslo','Salt Lake City','Sapporo'],
+['sport','Hvor skal sommer-OL 2028 arrangeres?','Los Angeles','Brisbane','Paris','Madrid','Brisbane får sommer-OL i 2032.'],
+['sport','Hvor ble sommer-OL 2024 arrangert?','Paris','London','Tokyo','Los Angeles'],
+['sport','Hvor lang er en maraton?','42,195 km','40 km','42 km','45,5 km'],
+['sport','Hvor mange spillere har et fotballag på banen?','11','10','12','9'],
+['sport','Hvor mange spillere har et håndballag på banen (med keeper)?','7','6','8','11'],
+['sport','Hvilken sport spilles i Wimbledon?','Tennis','Golf','Cricket','Squash'],
+['sport','Hvilket underlag spilles Wimbledon på?','Gress','Grus','Hardcourt','Teppe'],
+['sport','Hvilket år ble Magnus Carlsen verdensmester i sjakk første gang?','2013','2010','2015','2008'],
+['sport','Hvilken sjakkbrikke beveger seg i en L-form?','Springeren','Løperen','Tårnet','Dronningen'],
+['sport','Hvilken klubb kom Erling Braut Haaland fra da han gikk til Manchester City?','Borussia Dortmund','RB Salzburg','Molde','Bayern München'],
+['sport','Hvilken øvelse vant Karsten Warholm OL-gull i, i Tokyo?','400 meter hekk','400 meter','110 meter hekk','800 meter'],
+['sport','Hvilken distanse vant Jakob Ingebrigtsen OL-gull på i Tokyo?','1500 meter','5000 meter','800 meter','10 000 meter','I Paris 2024 vant han 5000 meter.'],
+['sport','Hvilken sport driver Casper Ruud med?','Tennis','Golf','Langrenn','Fotball'],
+['sport','Hvilken sport hører Super Bowl til?','Amerikansk fotball','Baseball','Basketball','Ishockey'],
+['sport','Hvilken sport spilles i NBA?','Basketball','Ishockey','Baseball','Amerikansk fotball'],
+['sport','Hvor mange ringer har det olympiske flagget?','Fem','Fire','Seks','Sju'],
+['sport','Hvilket land hadde vunnet flest fotball-VM for herrer før VM 2026?','Brasil','Tyskland','Italia','Argentina','Brasil hadde fem titler.'],
+['sport','Hvor ble de første moderne olympiske lekene arrangert i 1896?','Athen','Paris','London','Stockholm'],
+['sport','Hvilket land har vunnet flest medaljer totalt i vinter-OL gjennom historien?','Norge','USA','Tyskland','Sovjetunionen'],
+['sport','Hva kalles det når én spiller scorer tre mål i en kamp?','Hattrick','Triple','Treer','Grand slam'],
+['sport','I hvilken sport kan man få en «eagle» og en «birdie»?','Golf','Tennis','Curling','Bowling'],
+['sport','Hvor mange poeng er en touchdown verdt i amerikansk fotball?','6','7','3','5'],
+['sport','Hvor langt er et olympisk svømmebasseng?','50 meter','25 meter','100 meter','33 meter'],
+['sport','Hva heter verdens mest kjente sykkelritt, som ender i Paris?','Tour de France','Giro d\'Italia','Vuelta a España','Paris–Roubaix'],
+['sport','Hvilket land kommer curling fra?','Skottland','Canada','Sveits','Norge'],
+
+['kultur','Hvem malte «Mona Lisa»?','Leonardo da Vinci','Michelangelo','Rafael','Rembrandt'],
+['kultur','Hvilket museum henger «Mona Lisa» i?','Louvre','Prado','Uffizi','British Museum'],
+['kultur','Hvem malte taket i Det sixtinske kapell?','Michelangelo','Leonardo da Vinci','Botticelli','Caravaggio'],
+['kultur','Hvem malte «Stjernenatt»?','Vincent van Gogh','Claude Monet','Paul Cézanne','Edvard Munch'],
+['kultur','Hvem skrev Harry Potter-bøkene?','J.K. Rowling','J.R.R. Tolkien','C.S. Lewis','Roald Dahl'],
+['kultur','Hvem skrev «Ringenes herre»?','J.R.R. Tolkien','C.S. Lewis','J.K. Rowling','George R.R. Martin'],
+['kultur','Hvem skrev bøkene om Pippi Langstrømpe?','Astrid Lindgren','Thorbjørn Egner','Anne-Cath. Vestly','Tove Jansson'],
+['kultur','Hvem skrev «Folk og røvere i Kardemomme by»?','Thorbjørn Egner','Alf Prøysen','Astrid Lindgren','Anne-Cath. Vestly'],
+['kultur','Hvem skrev om Teskjekjerringa?','Alf Prøysen','Thorbjørn Egner','Anne-Cath. Vestly','Kari Grossmann'],
+['kultur','Hvem skrev «Romeo og Julie»?','William Shakespeare','Charles Dickens','Oscar Wilde','Christopher Marlowe'],
+['kultur','Hvem komponerte «I Dovregubbens hall»?','Edvard Grieg','Johan Svendsen','Ole Bull','Johan Halvorsen','Den er en del av musikken til «Peer Gynt».'],
+['kultur','I hvilken by ble Mozart født?','Salzburg','Wien','München','Praha'],
+['kultur','Fra hvilken by kom The Beatles?','Liverpool','London','Manchester','Birmingham'],
+['kultur','Hvilken sang vant ABBA Eurovision med i 1974?','Waterloo','Dancing Queen','Mamma Mia','Ring Ring'],
+['kultur','Hvor mange ganger har Norge vunnet Eurovision?','Tre','To','Fire','En','1985, 1995 og 2009.'],
+['kultur','Med hvilken sang vant Alexander Rybak Eurovision i 2009?','Fairytale','Nocturne','La det swinge','Spirit in the Sky'],
+['kultur','Hvem vant Eurovision for Norge i 1985 med «La det swinge»?','Bobbysocks','Secret Garden','Wenche Myhre','Jahn Teigen'],
+['kultur','Hvem synger «Hello» fra 2015?','Adele','Taylor Swift','Ed Sheeran','Lady Gaga'],
+['kultur','Hvilket band ga ut albumet «The Dark Side of the Moon»?','Pink Floyd','Led Zeppelin','The Rolling Stones','Queen'],
+['kultur','Hvem var vokalist i Queen?','Freddie Mercury','Brian May','Mick Jagger','David Bowie'],
+['kultur','Hvilken a-ha-låt ble en verdenshit i 1985?','Take On Me','The Sun Always Shines on TV','Hunting High and Low','Crying in the Rain'],
+['kultur','Hvem kalles «The King of Pop»?','Michael Jackson','Elvis Presley','Prince','Justin Timberlake','Elvis kalles «The King of Rock and Roll».'],
+['kultur','I hvilken by står operahuset med tak som ligner seil?','Sydney','Oslo','Wellington','Kapp'],
+['kultur','I hvilket land ligger Taj Mahal?','India','Pakistan','Iran','Bangladesh'],
+['kultur','I hvilket land ligger Machu Picchu?','Peru','Bolivia','Chile','Mexico'],
+['kultur','I hvilken by står Colosseum?','Roma','Athen','Napoli','Firenze'],
+['kultur','I hvilken by står Frihetsgudinnen?','New York','Washington','Boston','Philadelphia'],
+['kultur','I hvilken by ligger Den forbudte by?','Beijing','Shanghai','Tokyo','Seoul'],
+['kultur','Hva heter Mikke Mus sin kjæreste?','Minni Mus','Dolly Duck','Klarabella Ku','Bestemor Duck'],
+['kultur','Hva heter Donald Ducks tre nevøer på norsk?','Ole, Dole og Doffen','Knatte, Fnatte og Tjatte','Pelle, Pål og Per','Rip, Rap og Rup','Knatte, Fnatte og Tjatte er de svenske navnene.']
+];
+
+const CATS=[
+['film','Julefilmer'],['jul','Jul og julesanger'],['hoved','Hovedsteder'],['grense','Naboland og kyst'],
+['natur','Fjell, elver og natur'],['norge','Norge'],['hist','Historie'],['vit','Vitenskap og dyr'],['sport','Sport'],['kultur','Musikk, kunst og bøker']];
+const CATNAME=Object.fromEntries(CATS);
+
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' og '+a[a.length-1];
+
+// Bygg spørsmålsbanken: {id,cat,q,a,w:[pool av feil],x}
+const BANK=[];
+H.forEach(([cat,q,a,w1,w2,w3,x])=>BANK.push({id:'h'+hash(q),cat,q,a,w:[w1,w2,w3],x}));
+
+const byName=Object.fromEntries(COUNTRIES.map(c=>[c.n,c]));
+const sameCont=c=>COUNTRIES.filter(o=>o.k===c.k&&o!==c);
+const touches=(a,b)=>a.nb.includes(b.n)||a.t.includes(b.n)||b.nb.includes(a.n)||b.t.includes(a.n);
+COUNTRIES.forEach(c=>{
+  const pool=sameCont(c).length>=3?sameCont(c):COUNTRIES.filter(o=>o!==c);
+  const note=CAPNOTE[c.n]||'';
+  BANK.push({id:'cap-'+c.n,cat:'hoved',q:`Hva er hovedstaden i ${c.n}?`,a:c.c,w:pool.map(o=>o.c).filter(x=>x!==c.c),x:note});
+  BANK.push({id:'rcap-'+c.n,cat:'hoved',q:`${c.c} er hovedstaden i hvilket land?`,a:c.n,w:pool.map(o=>o.n),x:note});
+  if(c.nb.length){
+    const non=sameCont(c).filter(o=>!touches(c,o));
+    const nbTxt=`${c.n} grenser til ${list(c.nb)}.`;
+    if(non.length>=3){
+      BANK.push({id:'nb-'+c.n,cat:'grense',q:`Hvilket av disse landene grenser til ${c.n}?`,a:null,yes:c.nb,no:non.map(o=>o.n),x:nbTxt});
+    }
+    if(c.nb.length>=3&&non.length>=1){
+      BANK.push({id:'nnb-'+c.n,cat:'grense',q:`Hvilket av disse landene grenser IKKE til ${c.n}?`,a:null,yes:non.map(o=>o.n),no:c.nb,x:nbTxt});
+    }
+  }
+  if(c.s===false){
+    const coast=COUNTRIES.filter(o=>o.s===true&&o.nb.length&&o.k===c.k);
+    BANK.push({id:'ll-'+c.n,cat:'grense',q:'Hvilket av disse landene har IKKE kystlinje?',a:c.n,w:(coast.length>=3?coast:COUNTRIES.filter(o=>o.s===true&&o.nb.length)).map(o=>o.n),x:`${c.n} er en innlandsstat uten kyst.`+(c.n==='Usbekistan'||c.n==='Liechtenstein'?' Det er også en dobbelt innlandsstat: alle nabolandene mangler kyst.':'')});
+  }
+});
+// Noen faste grense-spørsmål
+[
+['grense','Hvor mange land grenser Norge til på land?','Tre','To','Fire','Fem','Sverige, Finland og Russland.'],
+['grense','Hvilket land i Europa grenser til flest andre land?','Russland','Tyskland','Frankrike','Østerrike','Russland har 14 naboland. Av landene som bare ligger i Europa har Tyskland flest, med ni.'],
+['grense','Hvor mange naboland har Tyskland?','Ni','Sju','Åtte','Ti','Danmark, Polen, Tsjekkia, Østerrike, Sveits, Frankrike, Luxembourg, Belgia og Nederland.'],
+['grense','Hvilket land er det eneste Portugal grenser til?','Spania','Frankrike','Marokko','Andorra'],
+['grense','Hvilket land er det eneste Danmark grenser til på land i Europa?','Tyskland','Sverige','Polen','Nederland','Danmark og Canada fikk også en kort landegrense på Hans-øya i 2022.'],
+['grense','Hvilket søramerikansk land grenser ikke til Brasil?','Chile','Peru','Colombia','Bolivia','Bare Chile og Ecuador i Sør-Amerika grenser ikke til Brasil.'],
+['grense','Hvilket land omslutter Lesotho helt?','Sør-Afrika','Botswana','Namibia','Zimbabwe'],
+['grense','Hvilket land er helt omsluttet av Italia, sammen med Vatikanstaten?','San Marino','Monaco','Malta','Andorra'],
+['grense','Hvilket land har verdens lengste landegrense med ett annet land?','USA (mot Canada)','Russland (mot Kasakhstan)','Kina (mot Mongolia)','Argentina (mot Chile)','Grensen mellom USA og Canada er nesten 9000 km.'],
+['grense','Hvilket er verdens største land uten kyst?','Kasakhstan','Mongolia','Tsjad','Bolivia'],
+['grense','Hvilke to land i Sør-Amerika har ikke kyst?','Bolivia og Paraguay','Bolivia og Ecuador','Paraguay og Uruguay','Peru og Bolivia'],
+['grense','Hvilket hav har Bulgaria og Romania kyst mot?','Svartehavet','Middelhavet','Adriaterhavet','Kaspihavet'],
+['grense','Hvilket land har kyst mot både Atlanterhavet og Middelhavet?','Spania','Italia','Portugal','Hellas','Også Frankrike og Marokko har det.'],
+['grense','Hvilke to land deler øya Irland?','Irland og Storbritannia','Irland og Skottland','Irland og Island','Irland og Wales','Nord-Irland er en del av Storbritannia.'],
+['grense','Hvilke to land deler øya Hispaniola?','Haiti og Den dominikanske republikk','Cuba og Haiti','Jamaica og Haiti','Puerto Rico og Den dominikanske republikk']
+].forEach(([cat,q,a,w1,w2,w3,x])=>BANK.push({id:'h'+hash(q),cat,q,a,w:[w1,w2,w3],x}));
+
+const BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
+
+function build(item){
+  if(item.a===null){ // naboland: ett riktig fra yes, tre fra no
+    const a=pick(item.yes,1)[0];
+    return {item,a,opts:shuffle([a,...pick(item.no,3)])};
+  }
+  const w=pick([...new Set(item.w)].filter(x=>x!==item.a),3);
+  return {item,a:item.a,opts:shuffle([item.a,...w])};
+}
+
+// Lagring
+const KEY='julemish-v1';
+let S={stats:{},cats:CATS.map(c=>c[0])};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stats)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const learned=id=>(S.stats[id]?.s||0)>=2;
+const missed=id=>{const s=S.stats[id];return s&&s.w>0&&s.s<2};
+function record(id,ok){
+  const s=S.stats[id]||{r:0,w:0,s:0};
+  if(ok){s.r++;s.s++}else{s.w++;s.s=0}
+  S.stats[id]=s;save();
+}
+function weight(id){const s=S.stats[id];if(!s)return 4;if(s.s>=2)return 1;if(s.w>0)return 7;return 3}
+const rank=ids=>ids.map(id=>[id,Math.random()**(1/weight(id))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+function draw(n,ids){
+  if(ids)return rank(ids).slice(0,n);
+  // Like mange spørsmål fra hver valgte kategori, så ingen kategori dominerer
+  const q=shuffle(S.cats).map(k=>rank(BANK.filter(b=>b.cat===k).map(b=>b.id))).filter(a=>a.length);
+  const out=[];let i=0;
+  while(out.length<n&&q.some(a=>a.length)){const a=q[i++%q.length];if(a.length)out.push(a.shift())}
+  return shuffle(out);
+}
+
+// Nedtelling
+{
+  const now=new Date(),t=new Date(2026,11,26),d=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-0-(t-0))/-864e5);
+  document.getElementById('count').textContent=d>1?`${d} dager til quizen`:d===1?'Quizen er i morgen!':d===0?'Quizdag! Lykke til!':'God jul!';
+}
+
+const app=document.getElementById('app');
+let R=null, timerId=null, resetArm=false;
+
+function home(){
+  clearInterval(timerId);R=null;document.body.classList.remove('play');
+  const inCats=BANK.filter(b=>S.cats.includes(b.cat));
+  const nMiss=inCats.filter(b=>missed(b.id)).length;
+  const total=BANK.length,tl=BANK.filter(b=>learned(b.id)).length;
+  app.innerHTML=`
+  <div class="modes">
+    <button class="btn main" id="m-ovt"><b>Start øving</b><span>10 spørsmål. De du ikke kan ennå, kommer oftest.</span></button>
+    <button class="btn" id="m-lyn"><b>Lynrunde: 60 sekunder</b><span>Så mange riktige som mulig før tiden går ut.</span></button>
+    <button class="btn" id="m-feil" ${nMiss?'':'disabled'}><b>Repeter feil (${nMiss})</b><span>${nMiss?'Øv på spørsmålene du har bommet på.':'Du har ingen feil å repetere ennå.'}</span></button>
+  </div>
+  <h2>Kategorier</h2>
+  <div class="chips">
+    <button class="chip" id="c-all" aria-pressed="${S.cats.length===CATS.length}">Alle</button>
+    ${CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${S.cats.includes(k)}">${n}</button>`).join('')}
+  </div>
+  <h2>Fremgang</h2>
+  <div class="row" style="margin-bottom:6px"><b>Totalt lært</b><b>${tl} av ${total}</b><div class="bar"><i style="width:${total?tl/total*100:0}%"></i></div></div>
+  <div class="prog">${CATS.map(([k,n])=>{const qs=BANK.filter(b=>b.cat===k),l=qs.filter(b=>learned(b.id)).length;return `<div class="row"><span>${n}</span><span>${l} / ${qs.length}</span><div class="bar"><i style="width:${l/qs.length*100}%"></i></div></div>`}).join('')}</div>
+  <p class="note">Et spørsmål regnes som lært når du har svart riktig to ganger på rad. Fremgangen lagres bare på denne enheten.</p>
+  <button class="link" id="reset">${resetArm?'Trykk igjen for å nullstille all fremgang':'Nullstill fremgang'}</button>`;
+  document.getElementById('m-ovt').onclick=()=>start('ovt');
+  document.getElementById('m-lyn').onclick=()=>start('lyn');
+  document.getElementById('m-feil').onclick=()=>start('feil');
+  document.getElementById('c-all').onclick=()=>{S.cats=S.cats.length===CATS.length?[]:CATS.map(c=>c[0]);save();home()};
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;S.cats=S.cats.includes(k)?S.cats.filter(x=>x!==k):[...S.cats,k];save();home()});
+  document.getElementById('reset').onclick=()=>{if(resetArm){S.stats={};save();resetArm=false}else resetArm=true;home()};
+  snap();
+}
+
+function start(mode){
+  resetArm=false;
+  if(!S.cats.length){S.cats=CATS.map(c=>c[0]);save()}
+  let ids;
+  if(mode==='feil')ids=draw(10,BANK.filter(b=>S.cats.includes(b.cat)&&missed(b.id)).map(b=>b.id));
+  else ids=draw(mode==='lyn'?200:10);
+  R={mode,ids,i:0,ok:0,wrong:[],end:mode==='lyn'?Date.now()+60000:0};
+  ask();
+}
+
+function ask(){
+  if(!R)return home();
+  if(R.i>=R.ids.length||(R.end&&Date.now()>=R.end))return result();
+  const item=BYID[R.ids[R.i]];
+  if(!item){R.i++;return ask()}
+  const Q=build(item);R.cur=Q;document.body.classList.add('play');
+  const lyn=R.mode==='lyn';
+  app.innerHTML=`
+  <div class="top"><span>${lyn?`<b>${R.ok}</b> riktige`:`Spørsmål <b>${R.i+1}</b> av ${R.ids.length}`}</span>${lyn?'<span class="timer" id="tm"></span>':''}<button class="link" id="quit">Avslutt</button></div>
+  ${lyn?'':`<div class="track"><i style="width:${R.i/R.ids.length*100}%"></i></div>`}
+  <p style="margin:16px 0 0"><span class="cat">${esc(CATNAME[item.cat])}</span></p>
+  <p class="q">${esc(item.q)}</p>
+  <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+  <div id="fb"></div>`;
+  document.getElementById('quit').onclick=()=>R.i>0?result():home();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(Q,Q.opts[+b.dataset.i],b));
+  if(lyn)tick();
+  snap();
+}
+
+function tick(){
+  clearInterval(timerId);
+  const f=()=>{const el=document.getElementById('tm');const s=Math.max(0,Math.ceil((R.end-Date.now())/1000));if(el)el.textContent=s+' s';if(s<=0){clearInterval(timerId);result()}};
+  f();timerId=setInterval(f,250);
+}
+
+function answer(Q,choice,btn){
+  const ok=choice===Q.a;
+  record(Q.item.id,ok);
+  if(ok)R.ok++;else R.wrong.push({q:Q.item.q,a:Q.a,x:Q.item.x||''});
+  app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const o=Q.opts[+b.dataset.i];if(o===Q.a)b.classList.add('ok')});
+  if(!ok)btn.classList.add('bad');
+  R.i++;
+  if(R.mode==='lyn'){setTimeout(()=>{if(R&&R.mode==='lyn')ask()},ok?350:900);return}
+  const fb=document.getElementById('fb');
+  fb.innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Riktig!':'Feil. Riktig svar: '+esc(Q.a)}</b>${Q.item.x?`<p>${esc(Q.item.x)}</p>`:''}</div>
+  <button class="btn next" id="nx">${R.i>=R.ids.length?'Se resultat':'Neste'}</button>`;
+  const nx=document.getElementById('nx');nx.onclick=ask;nx.focus({preventScroll:true});
+  fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function result(){
+  clearInterval(timerId);document.body.classList.remove('play');
+  const lyn=R.mode==='lyn',n=lyn?R.i:R.ids.length;
+  const pct=n?R.ok/n:0;
+  const msg=lyn?(R.ok>=15?'Lynrask!':R.ok>=8?'Godt jobbet!':'Prøv igjen, det går fortere for hver gang.'):(pct>=.9?'Quizmester!':pct>=.7?'Veldig bra!':pct>=.5?'Godt på vei.':'Feilene kommer igjen, så du lærer dem.');
+  app.innerHTML=`
+  <p class="big">${lyn?`${R.ok} riktige`:`${R.ok} av ${n}`}</p>
+  <p style="font-size:18px;margin:8px 0 0">${msg}${lyn?` (${n} besvart på 60 sekunder)`:''}</p>
+  <div class="two"><button class="btn main" id="again"><b>${lyn?'Ny lynrunde':'Ny runde'}</b></button><button class="btn" id="hm"><b>Til start</b></button></div>
+  ${R.wrong.length?`<h2>Disse bommet du på</h2><ul class="miss">${R.wrong.map(w=>`<li>${esc(w.q)}<span>${esc(w.a)}</span>${w.x?`<small style="color:var(--mut)">${esc(w.x)}</small>`:''}</li>`).join('')}</ul>`:''}`;
+  const mode=R.mode;
+  document.getElementById('again').onclick=()=>start(mode==='feil'&&!BANK.some(b=>missed(b.id))?'ovt':mode);
+  document.getElementById('hm').onclick=home;
+  R={...R,done:true};snap();
+}
+
+function snap(){window.claude?.hot?.snapshot?.(()=>R&&!R.done&&R.mode!=='lyn'?{R:{mode:R.mode,ids:R.ids,i:R.i,ok:R.ok,wrong:R.wrong,end:0}}:{})}
+const boot=d=>{if(d&&d.R){R=d.R;ask()}else home()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
